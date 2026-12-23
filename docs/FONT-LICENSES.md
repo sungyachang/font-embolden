@@ -20,7 +20,7 @@ The following public upstream licenses were checked on 2026-12-23. Each is SIL O
 | Merriweather | [OFL-1.1](https://github.com/google/fonts/blob/main/ofl/merriweather/OFL.txt) | Reserves Merriweather in the current Google Fonts license; check the actual release. |
 | Noto Serif CJK TC / Noto Serif TC | [OFL-1.1](https://github.com/notofonts/noto-cjk/blob/main/Serif/LICENSE) | OFL for current upstream releases; check the exact font version. |
 
-The local composite named GenKiMin Alegreya TW appears in historical validation results only. Its named upstream components have open licenses, but the exact composite binary and its licensing documentation were not independently verified. It is not distributed or recommended as a downloadable example here.
+The local composite named GenKiMin Alegreya TW appears in the [X3 comparison and validation results](../VALIDATION.md#physical-device-testing). Its named upstream components have open licenses, but the exact composite binary and its licensing documentation were not independently verified. It is not distributed or recommended as a downloadable example here.
 
 ## When modifying or sharing fonts
 

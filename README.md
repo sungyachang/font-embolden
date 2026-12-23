@@ -76,6 +76,16 @@ These steps correspond to a 400-weight source. Targets are fixed; the actual out
 
 KOReader can select a native Medium face; this tool synthesizes from the supplied outlines. Hinting, rendering and advance widths can affect the appearance and line breaks.
 
+### Reading on an Xteink X3
+
+![GenKiMin Alegreya TW at Original, K05, K10 and K15, enlarged 3× with the spacing from the X3 screenshots](docs/assets/x3/detail.png)
+
+The same sentence in **GenKiMin Alegreya TW** on Witch(hunt) Reader. The X3 saved black-and-white screenshots. This preview reconstructs two-pass anti-aliasing at Normal darkness from the four TTF files. The gray tones are estimates.
+
+In this example, each Chinese character advances 33 pixels in the original and 34 in all three heavier versions. That extra pixel moves the last character of the first line, 裡, to the next line. Try `--metrics preserve` to keep the original advances.
+
+[Compare full pages](docs/assets/x3/overview.png) · [View the device screenshots and measurements](VALIDATION.md#physical-device-testing)
+
 ## Usage
 
 ```sh

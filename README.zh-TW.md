@@ -76,6 +76,16 @@ output/
 
 KOReader 有時會直接選用原生 Medium，本工具則由所提供的輪廓合成字重。微調（hinting）、渲染方式及前進寬度皆可能影響外觀和換行。
 
+### 在 Xteink X3 上閱讀
+
+![GenKiMin Alegreya TW 原始字重與 K05、K10、K15 的三倍放大比較，保留 X3 截圖中的字距](docs/assets/x3/detail.png)
+
+這是 **GenKiMin Alegreya TW** 在 Witch(hunt) Reader 上顯示的同一句話。X3 儲存的截圖只有黑白兩色，圖中使用四個 TTF 字型重建雙階段抗鋸齒（Two-pass）與一般濃度（Normal）的效果，灰階亮度為估計值。
+
+這一頁的原版中文字每字前進 33 像素，三個加粗版都是 34 像素。每字多出的一個像素，讓正文第一行末尾的「裡」移到了下一行。若想保留原始前進寬度，可以使用 `--metrics preserve`。
+
+[比較完整頁面](docs/assets/x3/overview.png) · [查看實機截圖與量測結果（英文）](VALIDATION.md#physical-device-testing)
+
 ## 常用指令
 
 ```sh

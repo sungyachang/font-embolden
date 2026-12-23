@@ -73,6 +73,25 @@ D="output/LargeReading-K10"
 
 ## Physical device testing
 
-The project author has confirmed that generated fonts can be used on a physical Xteink X3 running Witch(hunt) Reader. The exact firmware revision, tested families, levels, and detailed rendering results have not yet been recorded. The following checklist remains useful for reproducible, broader device acceptance testing.
+The author captured the first page of 《雨後的書店》 on an Xteink X3 running Witch(hunt) Reader with four Regular TTF files from the GenKiMin Alegreya TW family. Each link opens the original 528 × 792 monochrome capture converted losslessly from BMP to PNG. The exact device firmware revision was not recorded.
+
+| X3 screenshot | Advance in font units (1,000 per em) | Observed step between 午 and 後 | First body line ends with |
+| --- | ---: | ---: | --- |
+| [Original](docs/assets/x3/original.png) | 1,000 | 33 px | 巷弄裡 |
+| [K05 (+½)](docs/assets/x3/k05.png) | 1,008 | 34 px | 巷弄 |
+| [K10 (+1)](docs/assets/x3/k10.png) | 1,016 | 34 px | 巷弄 |
+| [K15 (+1½)](docs/assets/x3/k15.png) | 1,023 | 34 px | 巷弄 |
+
+The advances are the horizontal metrics of the characters in 午後三點，雨終於停了。 The pixel step measures the distance between the leftmost ink pixels of the first two characters. At this size the three expanded widths produce the same pixel step. Other sizes and readers may break lines differently.
+
+### Reconstructing the grayscale preview
+
+![Four full pages with simulated two-pass anti-aliasing at Normal darkness](docs/assets/x3/overview.png)
+
+The host reconstruction used Witch(hunt) Reader’s [TTF rasterizer](https://github.com/jpirnay/witchhunt-reader/blob/0bdc113eb81f204570b70dd8109af0cc7a9edaa7/lib/EpdFont/ttf/TtfRasterizer.cpp) with stem fitting at 16 pt (2,133/64 pixels per em). Each glyph was placed at its matching screenshot position. Treating all nonwhite glyph pixels as black reproduced the title and body of each screenshot with **zero differing pixels**. The footer stays monochrome.
+
+The [Normal darkness setting](https://github.com/jpirnay/witchhunt-reader/blob/0bdc113eb81f204570b70dd8109af0cc7a9edaa7/lib/GfxRenderer/GfxRenderer.cpp#L315-L422) keeps four coverage levels. The preview maps them to 255, 170, 85 and 0 from white to black. The match verifies the ink footprint only. The captures cannot establish panel brightness, ghosting or the precise gray tones seen on the device.
+
+### Additional device checks
 
 Copy the family directories and `reports/reading.epub` to the X3. Keep margins, line spacing, size and contrast fixed. Compare the same paragraph across the original and three levels. Check fine gaps, punctuation, baselines, combining marks, line breaks, explicit bold and italic, and page turns after reopening the book. For a KOReader comparison, expose only the same Regular/Italic sources, disable hinting and embedded book fonts, and match actual pixels per em. Record firmware revision, size and display settings. A host run cannot establish e-ink appearance or physical cache behavior.
