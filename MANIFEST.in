@@ -1,0 +1,5 @@
+include README.zh-TW.md VALIDATION.md
+include tools/CMakeLists.txt tools/*.cpp tools/*.py
+include tests/*.py
+
+recursive-include docs *.md *.png

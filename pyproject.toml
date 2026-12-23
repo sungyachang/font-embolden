@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "font-embolden"
+version = "0.1.0"
+description = "Bake KOReader-style synthetic weights into static reading fonts"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["fonttools>=4.57", "freetype-py>=2.5", "shapely>=2.0"]
+
+[project.optional-dependencies]
+validation = ["uharfbuzz>=0.40", "Pillow>=10", "numpy>=1.26", "opentype-sanitizer>=9.2"]
+
+[project.scripts]
+font-embolden = "font_embolden.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["font_embolden*"]

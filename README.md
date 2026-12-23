@@ -1,0 +1,122 @@
+# font-embolden
+
+**English** · [繁體中文](README.zh-TW.md)
+
+[![Tests](https://github.com/sungyachang/font-embolden/actions/workflows/tests.yml/badge.svg)](https://github.com/sungyachang/font-embolden/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+**Give your favorite reading font a little more weight.**
+
+When Regular feels too light and Bold too heavy, create an intermediate weight and use it in your e-reader or reading app. An offline CLI inspired by KOReader's Font Weight settings, font-embolden uses FreeType outline emboldening to generate standalone static TTF and OTF font families. The generated fonts do not require KOReader.
+
+Originally developed for Xteink X3 and confirmed on a physical device running [Witch(hunt) Reader](https://github.com/jpirnay/witchhunt-reader).
+
+![Original, K05, K10 and K15 font weight comparison](docs/assets/weight-comparison.png)
+
+*Actual generated font outlines rendered at a fixed size. See [specimen details](docs/assets/SPECIMEN.md).*
+
+## Features
+
+- Three intermediate weights inspired by KOReader: **+½, +1, +1½**.
+- Static TTF (TrueType) and OTF (CFF1, including standard CID-keyed CFF1) support for Latin and CJK fonts.
+- Regular and Italic are emboldened independently; native Bold and Bold Italic keep their original outlines. Missing styles stay absent.
+- Separate, installable families with updated naming and style links.
+- Choose KOReader-style advance-width expansion or preserve the original horizontal advances.
+- Optional X3-specific outline simplification, with warnings for glyphs exceeding its rasterizer limits.
+- Local processing, unchanged source files, and built-in verification.
+
+## Installation
+
+Python 3.11 or newer and FreeType (some freetype-py wheels bundle it). The following commands are for Linux/macOS:
+
+```sh
+git clone https://github.com/sungyachang/font-embolden.git
+cd font-embolden
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
+## Quick start
+
+Supply your own static font. Replace the example name and path with your font's.
+
+```sh
+font-embolden build ./MyFont-Regular.ttf --family MyFont --no-simplify -o output
+font-embolden verify output
+```
+
+For Witch(hunt) Reader on the X3, omit `--no-simplify` to enable the default X3-specific outline simplification.
+
+```text
+output/
+├── MyFont-K05/
+│   ├── MyFont-K05-Regular.ttf
+│   └── manifest.json
+├── MyFont-K10/
+│   ├── MyFont-K10-Regular.ttf
+│   └── manifest.json
+└── MyFont-K15/
+    ├── MyFont-K15-Regular.ttf
+    └── manifest.json
+```
+
+Install the font files from your preferred family on your reader and select it in a reflowable book. Keep the complete output and manifests on your computer for verification.
+
+## Weight levels
+
+| Family suffix | KOReader equivalent (approx.) | Target weight |
+| --- | ---: | ---: |
+| K05 | +½ | 450 |
+| K10 | +1 | 500 |
+| K15 | +1½ | 550 |
+
+These steps correspond to a 400-weight source. Targets are fixed; the actual outline expansion depends on the source weight, which must be below the selected target. Start with K05 for a subtle change or K10 for a stronger effect.
+
+KOReader can select a native Medium face; this tool synthesizes from the supplied outlines. Hinting, rendering and advance widths can affect the appearance and line breaks.
+
+## Usage
+
+```sh
+# Inspect a source family
+font-embolden inspect ./fonts/MyFont/
+
+# Build one level from a directory containing a single family
+font-embolden build ./fonts/MyFont/ --levels 1 --no-simplify -o family-output
+
+# Keep the original horizontal advances
+font-embolden build ./MyFont-Regular.ttf --levels 0.5 --metrics preserve --no-simplify -o fixed
+
+# See all options
+font-embolden build --help
+```
+
+Multiple explicit font files or style flags are also supported. See the [full usage guide](docs/USAGE.md) for examples, options, verification, and troubleshooting.
+
+## Reader compatibility
+
+Your reader must support importing the generated font format and selecting a body font. Supported sources are standalone static monochrome TrueType TTF and CFF1 OTF; TTC/OTC collections, variable fonts, CFF2 and color fonts are unsupported.
+
+| Platform | Status |
+| --- | --- |
+| Xteink X3 / Witch(hunt) Reader | Author-confirmed physical device use; host rasterizer tests |
+| KOReader | KOReader-style algorithm reference; output not yet device-tested |
+| Kobo, FBReader | Custom-font import documented; output not yet tested |
+| Other readers (including BOOX) | Compatibility depends on format support and renderer; not yet tested |
+
+On X3, copy each generated font family (font files only) to its own directory under `/.crosspoint/fonts/` on the SD card. See the [X3 guide](docs/XTEINK-X3.md) for glyph limits, warnings and large-family memory constraints.
+
+For other readers, `--no-simplify` is recommended; see [installation examples](docs/USAGE.md#install-on-your-reader). This tool cannot change text baked into images or PDF pages, or override a book's embedded styles.
+
+## Documentation
+
+- [Full usage guide](docs/USAGE.md) — examples, options, font import, verification and troubleshooting.
+- [Xteink X3 guide](docs/XTEINK-X3.md) — installation, rasterizer limits and oversized glyphs.
+- [Algorithm and validation](VALIDATION.md) — KOReader/FreeType references, host tests, limitations and reproducible development checks.
+
+## License and credits
+
+The [MIT License](LICENSE) covers project code and documentation only. Fonts retain their own licenses. Use fonts that permit modification, check redistribution terms and Reserved Font Names (RFNs), and choose a distinct `--family` name when required. See [font licenses and sources](docs/FONT-LICENSES.md).
+
+Inspired by [KOReader](https://github.com/koreader/koreader); built on [FreeType](https://freetype.org/) and [fontTools](https://github.com/fonttools/fonttools). Thanks to [Witch(hunt) Reader](https://github.com/jpirnay/witchhunt-reader) for making custom fonts available on the X3.
