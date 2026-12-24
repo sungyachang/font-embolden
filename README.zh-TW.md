@@ -86,15 +86,23 @@ KOReader 有時會直接選用原生 Medium，本工具則由所提供的輪廓�
 
 [比較完整頁面](docs/assets/x3/overview.png) · [查看實機截圖與量測結果（英文）](VALIDATION.md#physical-device-testing)
 
-### Alegreya 與 EB Garamond 的 16 pt 字重比較
+### X3 全頁閱讀模擬｜Alegreya 與 EB Garamond
 
-可以觀察 *first* 的細筆畫、*Coffee* 裡相連的兩個 *f*，以及 *e* 的字腔。每行起點固定，從行尾就能看出預設設定下，字形加粗後整行多佔了多少空間。
+同一段《雨後的書店》英文改寫，以 **16 pt、雙階段抗鋸齒（Two-pass）、一般濃度（Normal）** 排版。比較 Alegreya 的 Regular 和 K05，可以看到 *coffee.* 移到下一行，第一頁也因此少了一行後文。
 
-![Alegreya 的 Regular、K05、K10、K15 字重比較](docs/assets/x3/alegreya.png)
+正文使用實際字型模擬，頁尾取自 X3 實機截圖。下方連結可開啟 **528 × 792 像素**的單頁原圖。實機換行與灰階可能略有差異。[模擬方法](docs/assets/SPECIMEN.md#latin)
 
-![EB Garamond 的 Regular、K05、K10、K15 字重比較](docs/assets/x3/eb-garamond.png)
+#### Alegreya
 
-這兩張 [X3 模擬圖](docs/assets/SPECIMEN.md#latin)使用獨立的西文字型，由 HarfBuzz 排字、Witch(hunt) Reader 的 TTF 光柵化器繪製。圖中以四階灰階模擬雙階段抗鋸齒（Two-pass）與一般濃度（Normal），放大兩倍呈現。實機字距與對比可能略有不同。
+![Alegreya 在 X3 上的全頁閱讀模擬，由左上至右下為 Regular、K05、K10、K15](docs/assets/x3/alegreya.png)
+
+[Regular](docs/assets/x3/alegreya/regular.png) · [K05](docs/assets/x3/alegreya/k05.png) · [K10](docs/assets/x3/alegreya/k10.png) · [K15](docs/assets/x3/alegreya/k15.png)
+
+#### EB Garamond
+
+![EB Garamond 在 X3 上的全頁閱讀模擬，由左上至右下為 Regular、K05、K10、K15](docs/assets/x3/eb-garamond.png)
+
+[Regular](docs/assets/x3/eb-garamond/regular.png) · [K05](docs/assets/x3/eb-garamond/k05.png) · [K10](docs/assets/x3/eb-garamond/k10.png) · [K15](docs/assets/x3/eb-garamond/k15.png)
 
 ## 常用指令
 

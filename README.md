@@ -86,15 +86,23 @@ In this example, each Chinese character advances 33 pixels in the original and 3
 
 [Compare full pages](docs/assets/x3/overview.png) · [View the device screenshots and measurements](VALIDATION.md#physical-device-testing)
 
-### Alegreya and EB Garamond at 16 pt
+### Full-page X3 simulations with Alegreya and EB Garamond
 
-Compare the thin strokes in *first*, the double *f* in *Coffee* and the space inside the *e*. Each row starts at the same position. The longer lines show how the default advance widths change as the outlines get heavier.
+Each page shows the same English adaptation of *The Bookshop After the Rain* at **16 pt with two-pass anti-aliasing and Normal darkness**. In Alegreya, *coffee.* moves to a new line at K05, leaving one less line of text on the first page.
 
-![Alegreya at Regular, K05, K10 and K15](docs/assets/x3/alegreya.png)
+The body text is simulated from the actual fonts. The footer comes from an X3 screenshot. Open any weight below for a **528 × 792 pixel** page. Line breaks and gray tones may vary on the device. [Rendering details](docs/assets/SPECIMEN.md#latin)
 
-![EB Garamond at Regular, K05, K10 and K15](docs/assets/x3/eb-garamond.png)
+#### Alegreya
 
-These [X3 simulations](docs/assets/SPECIMEN.md#latin) use the standalone Latin fonts, HarfBuzz layout and Witch(hunt) Reader’s TTF rasterizer. The images show estimated four-level grayscale at Normal darkness, enlarged 2×. Actual spacing and contrast may vary on the device.
+![Alegreya on X3, with Regular and K05 above K10 and K15](docs/assets/x3/alegreya.png)
+
+[Regular](docs/assets/x3/alegreya/regular.png) · [K05](docs/assets/x3/alegreya/k05.png) · [K10](docs/assets/x3/alegreya/k10.png) · [K15](docs/assets/x3/alegreya/k15.png)
+
+#### EB Garamond
+
+![EB Garamond on X3, with Regular and K05 above K10 and K15](docs/assets/x3/eb-garamond.png)
+
+[Regular](docs/assets/x3/eb-garamond/regular.png) · [K05](docs/assets/x3/eb-garamond/k05.png) · [K10](docs/assets/x3/eb-garamond/k10.png) · [K15](docs/assets/x3/eb-garamond/k15.png)
 
 ## Usage
 
