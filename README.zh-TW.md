@@ -86,6 +86,16 @@ KOReader 有時會直接選用原生 Medium，本工具則由所提供的輪廓�
 
 [比較完整頁面](docs/assets/x3/overview.png) · [查看實機截圖與量測結果（英文）](VALIDATION.md#physical-device-testing)
 
+### Alegreya 與 EB Garamond 的 16 pt 字重比較
+
+可以觀察 *first* 的細筆畫、*Coffee* 裡相連的兩個 *f*，以及 *e* 的字腔。每行起點固定，從行尾就能看出預設設定下，字形加粗後整行多佔了多少空間。
+
+![Alegreya 的 Regular、K05、K10、K15 字重比較](docs/assets/x3/alegreya.png)
+
+![EB Garamond 的 Regular、K05、K10、K15 字重比較](docs/assets/x3/eb-garamond.png)
+
+這兩張 [X3 模擬圖](docs/assets/SPECIMEN.md#latin)使用獨立的西文字型，由 HarfBuzz 排字、Witch(hunt) Reader 的 TTF 光柵化器繪製。圖中以四階灰階模擬雙階段抗鋸齒（Two-pass）與一般濃度（Normal），放大兩倍呈現。實機字距與對比可能略有不同。
+
 ## 常用指令
 
 ```sh

@@ -24,3 +24,12 @@ All six generated files passed verification. The original and generated files we
 These are desktop-rendered samples, not photographs of an X3, nor a pixel-exact replication of KOReader or any other reader. Actual appearance depends on the source font, hinting, size, layout and reader rendering engine.
 
 Both specimen font projects use the SIL Open Font License (see [font licenses and sources](../FONT-LICENSES.md)). The reproduction commands use distinct output names; the displayed labels identify the original font sources. Only the rasterized comparison image is included in this repository; no source or generated font files are distributed here.
+
+<a id="latin"></a>
+## Latin reading samples on X3
+
+The [Alegreya](x3/alegreya.png) and [EB Garamond](x3/eb-garamond.png) simulations use the standalone static Regular TTFs, versions 2.003 and 1.003 respectively. Each row uses the original face or one of the three outputs built directly from that face with default metrics and point reduction. Source and output hashes were checked against the build manifests.
+
+HarfBuzz shaped the same two lines at 16 pt (2,133/64 pixels per em). Each glyph origin was rounded to the nearest pixel after accumulating advances. The [Witch(hunt) Reader rasterizer](https://github.com/jpirnay/witchhunt-reader/blob/0bdc113eb81f204570b70dd8109af0cc7a9edaa7/lib/EpdFont/ttf/TtfRasterizer.cpp) rendered the resulting glyph IDs with stem fitting. The four coverage levels map to 255, 170, 85 and 0, following the [Normal darkness preview](../../VALIDATION.md#reconstructing-the-grayscale-preview). Each sample pixel is displayed as a 2 × 2 block.
+
+The line breaks and baselines are fixed for comparison. No device screenshots were used for these two images. The reader’s shaping, line breaks and physical panel contrast can differ.

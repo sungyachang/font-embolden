@@ -86,6 +86,16 @@ In this example, each Chinese character advances 33 pixels in the original and 3
 
 [Compare full pages](docs/assets/x3/overview.png) · [View the device screenshots and measurements](VALIDATION.md#physical-device-testing)
 
+### Alegreya and EB Garamond at 16 pt
+
+Compare the thin strokes in *first*, the double *f* in *Coffee* and the space inside the *e*. Each row starts at the same position. The longer lines show how the default advance widths change as the outlines get heavier.
+
+![Alegreya at Regular, K05, K10 and K15](docs/assets/x3/alegreya.png)
+
+![EB Garamond at Regular, K05, K10 and K15](docs/assets/x3/eb-garamond.png)
+
+These [X3 simulations](docs/assets/SPECIMEN.md#latin) use the standalone Latin fonts, HarfBuzz layout and Witch(hunt) Reader’s TTF rasterizer. The images show estimated four-level grayscale at Normal darkness, enlarged 2×. Actual spacing and contrast may vary on the device.
+
 ## Usage
 
 ```sh
