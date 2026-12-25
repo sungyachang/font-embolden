@@ -20,7 +20,7 @@ Originally developed for Xteink X3 and confirmed on a physical device running [W
 
 - Three intermediate weights inspired by KOReader: **+½, +1, +1½**.
 - Static TTF (TrueType) and OTF (CFF1, including standard CID-keyed CFF1) support for Latin and CJK fonts.
-- Regular and Italic are emboldened independently; native Bold and Bold Italic keep their original outlines. Missing styles stay absent.
+- Regular, Italic, Bold and Bold Italic each get heavier from their own source outlines. Missing styles stay absent. Use `--keep-bold` to retain the original bold faces.
 - Separate, installable families with updated naming and style links.
 - Choose KOReader-style advance-width expansion or preserve the original horizontal advances.
 - Optional X3-specific outline simplification, with warnings for glyphs exceeding its rasterizer limits.
@@ -66,13 +66,13 @@ Install the font files from your preferred family on your reader and select it i
 
 ## Weight levels
 
-| Family suffix | KOReader equivalent (approx.) | Target weight |
-| --- | ---: | ---: |
-| K05 | +½ | 450 |
-| K10 | +1 | 500 |
-| K15 | +1½ | 550 |
+| Family suffix | Approx. KOReader step | Regular / Italic (from 400) | Bold / Bold Italic (from 700) |
+| --- | ---: | ---: | ---: |
+| K05 | +½ | 450 | 750 |
+| K10 | +1 | 500 | 800 |
+| K15 | +1½ | 550 | 850 |
 
-These steps correspond to a 400-weight source. Targets are fixed; the actual outline expansion depends on the source weight, which must be below the selected target. Start with K05 for a subtle change or K10 for a stronger effect.
+Regular and Italic use fixed targets. By default this tool adds 50, 100 or 150 to the source weight of each bold face. Use `--keep-bold` for the previous behavior of changing only Regular and Italic.
 
 KOReader can select a native Medium face; this tool synthesizes from the supplied outlines. Hinting, rendering and advance widths can affect the appearance and line breaks.
 
@@ -112,6 +112,9 @@ font-embolden inspect ./fonts/MyFont/
 
 # Build one level from a directory containing a single family
 font-embolden build ./fonts/MyFont/ --levels 1 --no-simplify -o family-output
+
+# Keep the original Bold and Bold Italic outlines as in earlier builds
+font-embolden build ./fonts/MyFont/ --keep-bold -o original-bold
 
 # Keep the original horizontal advances
 font-embolden build ./MyFont-Regular.ttf --levels 0.5 --metrics preserve --no-simplify -o fixed

@@ -98,7 +98,7 @@ def discover(inputs, overrides):
     return selected, slug, ignored
 
 
-def rename(font, family, style, weight):
+def rename(font, family, style, weight, *, preserve):
     bold = "Bold" in style
     italic = "Italic" in style
     label = "Bold Italic" if style == "BoldItalic" else style
@@ -148,7 +148,7 @@ def rename(font, family, style, weight):
             fd.FontName = f"{ps}-{n}"
     if "glyf" in font:
         maxp = font["maxp"]
-        if not bold:
+        if not preserve:
             # All components were expanded and all programs removed.
             maxp.maxZones = 1
             for field in (
@@ -166,7 +166,7 @@ def rename(font, family, style, weight):
         del font["DSIG"]
 
 
-def check(path, source=None, style=None, advance_delta=0):
+def check(path, source=None, advance_delta=0, *, preserve=False):
     if calcChecksum(path.read_bytes()) != 0xB1B0AFBA:
         raise ValueError(f"{path}: invalid sfnt checksum")
     with TTFont(path, lazy=True, checkChecksums=2) as font:
@@ -195,16 +195,16 @@ def check(path, source=None, style=None, advance_delta=0):
                 for name, (w, bearing) in base["hmtx"].metrics.items():
                     actual = font["hmtx"][name]
                     if actual[0] != w + (advance_delta if w else 0) or (
-                        "Bold" in style and actual[1] != bearing
+                        preserve and actual[1] != bearing
                     ):
                         raise ValueError(f"Unexpected metrics: {name}")
                 if (
-                    "Bold" in style
+                    preserve
                     and "glyf" in base
                     and base.reader["glyf"] != font.reader["glyf"]
                 ):
                     raise ValueError("Changed bold glyf")
-                if "Bold" in style and "CFF " in base:
+                if preserve and "CFF " in base:
                     old = base["CFF "].cff.topDictIndex[0].CharStrings
                     new = font["CFF "].cff.topDictIndex[0].CharStrings
                     if any(

@@ -98,11 +98,83 @@ class TestCLI(unittest.TestCase):
                 self.assertEqual(len(list(folder.glob("*.ttf"))), 1)
         self.invoke("verify", self.out)
 
-    def test_weight_only_bold(self):
+    def test_all_styles_from_originals(self):
+        fixture(self.root / "Fixture-Italic.ttf")
+        fixture(self.root / "Fixture-Bold.ttf", 700)
+        fixture(self.root / "Fixture-BoldItalic.ttf", 700)
+        self.build(self.root)
+        for level, step, grow in [("05", 50, 8), ("10", 100, 16), ("15", 150, 23)]:
+            family = "Fixture-K" + level
+            folder = self.out / family
+            report = json.loads((folder / "manifest.json").read_text())
+            self.assertFalse(report["keep_bold"])
+            for style, flags in [
+                ("Regular", 0),
+                ("Italic", 2),
+                ("Bold", 1),
+                ("BoldItalic", 3),
+            ]:
+                name = f"{family}-{style}.ttf"
+                entry = report["files"][name]
+                self.assertEqual(entry["advance_delta"], grow)
+                self.assertEqual(
+                    entry["source_sha256"], digest(self.root / entry["source"])
+                )
+                with TTFont(folder / name) as face:
+                    self.assertEqual(
+                        face["OS/2"].usWeightClass, (700 if flags & 1 else 400) + step
+                    )
+                    self.assertEqual(face["head"].macStyle & 3, flags)
+                    self.assertEqual(
+                        face["OS/2"].fsSelection & 33, 32 * (flags & 1) + (flags >> 1)
+                    )
+                    self.assertEqual(face["glyf"]["A"].xMax, 250 + grow)
+                    self.assertEqual(face["hmtx"]["A"][0], 600 + grow)
+        self.invoke("verify", self.out)
+
+    def test_bold_italic_cff_preserve_metrics(self):
+        source = fixture(self.root / "Heavy.otf", 800)
+        for keep in (False, True):
+            self.build(
+                "--bold-italic",
+                source,
+                "--levels",
+                "1",
+                "--metrics",
+                "preserve",
+                *(["--keep-bold", "--force"] if keep else []),
+            )
+            folder = self.out / "Fixture-K10"
+            data = json.loads((folder / "manifest.json").read_text())
+            self.assertEqual(data["keep_bold"], keep)
+            self.assertEqual(len(data["files"]), 1)
+            with TTFont(folder / "Fixture-K10-BoldItalic.otf") as f:
+                self.assertEqual(f["OS/2"].usWeightClass, 800 if keep else 900)
+                self.assertEqual(f["head"].macStyle & 3, 3)
+                self.assertEqual(f["hmtx"]["A"][0], 600)
+                cs = f["CFF "].cff.topDictIndex[0].CharStrings["A"]
+                self.assertEqual(
+                    cs.calcBounds(None),
+                    (50, 0, 250, 100) if keep else (42, -8, 258, 108),
+                )
+
+    def test_bold_target_overflow(self):
+        src = fixture(self.root / "Heavy.ttf", 900)
+        self.build("--bold", src, ok=False)
+        self.assertFalse(any(self.out.iterdir()))
+        self.build("--bold", src, "--levels", "1")
+        with TTFont(self.out / "Fixture-K10/Fixture-K10-Bold.ttf") as font:
+            self.assertEqual(font["OS/2"].usWeightClass, 1000)
+
+    def test_keep_bold(self):
         bold = fixture(self.root / "B.ttf", 700)
-        self.build(self.root, "--levels", "1")
+        self.build(self.root, "--levels", "1", "--keep-bold")
         folder = self.out / "Fixture-K10"
+        with TTFont(folder / "Fixture-K10-Regular.ttf") as regular:
+            self.assertEqual(regular["glyf"]["A"].xMax, 266)
         with TTFont(folder / "Fixture-K10-Bold.ttf") as f, TTFont(bold) as base:
+            self.assertEqual(f["OS/2"].usWeightClass, 700)
+            self.assertEqual(f["hmtx"].metrics, base["hmtx"].metrics)
             self.assertEqual(f.reader["glyf"], base.reader["glyf"])
             self.assertEqual(f["head"].macStyle, 1)
             self.assertEqual(f["OS/2"].fsSelection & 32, 32)

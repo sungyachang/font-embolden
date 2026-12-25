@@ -16,7 +16,7 @@ Kobo、FBReader 和 KOReader 使用者可以參考[安裝範例](#安裝到閱�
 | 想做的事 | 範例 |
 | --- | --- |
 | 從單一 Regular 檔案開始 | [芫荽](#快速開始) |
-| 只試一個級距，保留原有粗體 | [GenKiMin2TW](#genkimin2tw) |
+| 加粗一組 Regular 和 Bold | [GenKiMin2TW](#genkimin2tw) |
 | 自動辨識目錄內的四種樣式 | [PT Serif](#pt-serif) |
 | 用萬用字元依檔名選取同一家族 | [Alegreya（萬用字元）](#選取檔案萬用字元) |
 | 從多個 OTF 檔案中挑選兩種樣式 | [Bitter Pro](#bitter-pro) |
@@ -73,7 +73,7 @@ output/
 | K10  | +1            |           500 |                    15.625  |
 | K15  | +1½           |           550 |                    23.4375 |
 
-增量以字型設計單位計算。三個目標字重固定為 450、500、550，工具會根據目標與來源字重的差值計算加粗強度。每個選定的目標都必須高於所有待加粗樣式的原始字重。
+Regular 與 Italic 的目標固定為 450、500、550，必須高於來源字重。Bold 與 Bold Italic 以各自原始字重為基準，分別增加 50、100、150。例如 700 的 Bold 在 K10 變成 800，600 的 Bold 則變成 700。若計算結果超過 1000，請改用較低級距或 `--keep-bold`。
 
 KOReader 有時會直接選用已安裝的 Medium。本工具固定從所選輪廓合成字重，不做字重插值或可變字型實例化。輸出時會更新各家族的名稱、樣式關聯及字形邊界等資料。
 
@@ -93,7 +93,7 @@ font-embolden build ./fonts/GenKiMin2TW-R.ttf ./fonts/GenKiMin2TW-B.ttf \
 font-embolden verify output/GenKiMin2TW-K05
 ```
 
-輸出只有一個家族、兩個字型檔。Regular 的筆畫會加粗，Bold 則保留原始輪廓。
+輸出一個家族，Regular 從 400 加粗到 450，Bold 從 700 加粗到 750。加上 `--keep-bold` 則保留 700 的原始粗體。
 
 ```text
 output/GenKiMin2TW-K05/
@@ -182,6 +182,17 @@ font-embolden verify output/comparison
 )
 ```
 
+## 比較新舊粗體
+
+兩次都從原始檔建置。若要在閱讀器上並存，請分別指定不同的家族名稱。
+
+```sh
+font-embolden build "./fonts/PT Serif" --family AllStyles --levels 1 -o output
+font-embolden build "./fonts/PT Serif" --family NativeBold --keep-bold --levels 1 -o output
+```
+
+`manifest.json` 的 `keep_bold` 記錄這次選擇。加粗的檔案另有 `strength`，即使 `--metrics preserve` 讓字寬增量為零，輪廓仍會加粗。
+
 ## 建置選項
 
 | 選項 | 用途 |
@@ -189,6 +200,7 @@ font-embolden verify output/comparison
 | `-o DIR`、`--output DIR` | 必填。指定輸出根目錄，每個級距各有一個子目錄。 |
 | `--levels 0.5 1 1.5` | 預設產生全部三個級距。使用位置參數指定來源時，請將級距列表放在來源之後。 |
 | `--family NAME` | 指定家族名稱前綴，限 1 至 40 個 ASCII 英文字母或數字。預設從來源家族名稱移除其他字元。 |
+| `--keep-bold` | 保留 Bold 與 Bold Italic 的輪廓、字重、字寬，仍會更新家族名稱和樣式關聯。 |
 | `--metrics koreader` | 預設模式。增加非零的水平前進寬度，包含空格，換行位置可能改變。 |
 | `--metrics preserve` | 保留原始前進寬度，讓筆畫向左右擴展並保持置中。間距較窄的字形可能相連。 |
 | `--no-simplify` | 略過 X3 點數簡化，建議其他閱讀器使用。此選項不影響字重及字寬策略。 |
@@ -214,7 +226,7 @@ font-embolden verify output/comparison
 
 ## 驗證範圍與警告
 
-工具先在暫存目錄建立並驗證字型，再逐一移入輸出目錄。建置時保留來源檔，檢查字形順序、字元對應、排版表格與前進寬度，並比對粗體輪廓。已修改的 TrueType 輪廓會移除失效的微調指令，輸出檔也會移除失效的數位簽章。請勿同時對相同目標目錄執行多次建置。
+工具先在暫存目錄建立並驗證字型，再逐一移入輸出目錄。建置時保留來源檔，檢查字形順序、字元對應、排版表格與前進寬度，使用 `--keep-bold` 時另會核對保留的粗體輪廓。已修改的 TrueType 輪廓會移除失效的微調指令，輸出檔也會移除失效的數位簽章。請勿同時對相同目標目錄執行多次建置。
 
 `verify` 會檢查檔案清單、SHA-256 雜湊值、字型校驗和及字形載入，也會列出 `X3 risks`。這個數字只計算超過受測 X3 韌體限制的字形。數字大於零時，字型檔仍可能有效。即使為零，也不保證每台閱讀器都能載入整個家族。請查看各家族 `manifest.json` 中對應檔案的欄位。
 
@@ -238,7 +250,7 @@ font-embolden verify output/comparison
 
 另一次先前的 Linux 測試中，當時範例產生的 54 個字型檔都通過 OpenType Sanitizer，Fontconfig 也辨識出每個檔案預期的家族名稱與樣式。這項測試涵蓋檔案結構與命名，未測試各閱讀器如何選用字型或繪製書頁。
 
-在[參考測試](../VALIDATION.md)的 133 組無微調（hinting）對照中，每組樣本的總墨量最大絕對相對誤差為 **0.387%**。啟用 FreeType 預設微調後，這個數字升至 **6.679%**。測試以 FreeType 重現 crengine 的即時加粗流程。座標取整、微調、文字排版、閱讀器的渲染引擎與螢幕都會影響實際效果。上述數據只代表受測樣本，無法用來預測特定裝置的顯示誤差。
+在[參考測試](../VALIDATION.md)的 238 組無微調（hinting）對照中，每組樣本的總墨量最大絕對相對誤差為 **0.387%**。啟用 FreeType 預設微調後，這個數字升至 **10.168%**。測試以 FreeType 重現 crengine 的即時加粗流程。座標取整、微調、文字排版、閱讀器的渲染引擎與螢幕都會影響實際效果。上述數據只代表受測樣本，無法用來預測特定裝置的顯示誤差。
 
 基本測試會自行產生測試字型。安裝後，在專案根目錄執行以下指令。
 

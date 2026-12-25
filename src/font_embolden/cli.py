@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont, TTLibError
 from .fonts import STYLES, check, describe, digest, discover, rename
 from .outline import bake
 
-LEVELS = {"0.5": 450, "1": 500, "1.5": 550}
+STEPS = {"0.5": 50, "1": 100, "1.5": 150}
 
 
 class OutputFont(TTFont):
@@ -75,6 +75,7 @@ def build(args):
                 "family": family,
                 "level": level,
                 "metrics": args.metrics,
+                "keep_bold": args.keep_bold,
                 "reduce": not args.no_simplify,
                 "ignored": [Path(p).name for p in ignored],
                 "freetype": ft.version(),
@@ -86,20 +87,30 @@ def build(args):
                 path = folder / f"{family}-{style}.{info['format']}"
                 print("Building", path.name, flush=True)
                 bold = "Bold" in style
-                weight = info["weight"] if bold else LEVELS[level]
+                preserve = bold and args.keep_bold
+                # Body targets follow KOReader's 400 baseline. Bold starts at its own weight.
+                weight = info["weight"] if bold else 400
+                if not preserve:
+                    weight += STEPS[level]
+                    if weight > 1000:
+                        raise ValueError(
+                            f"{source}: target weight {weight} exceeds 1000"
+                        )
                 with OutputFont(
-                    source, recalcBBoxes=not bold, recalcTimestamp=False
+                    source, recalcBBoxes=not preserve, recalcTimestamp=False
                 ) as font:
                     changes = (
                         {}
-                        if bold
+                        if preserve
                         else bake(
                             font, source, weight, args.metrics, not args.no_simplify
                         )
                     )
-                    rename(font, family, style, weight)
+                    rename(font, family, style, weight, preserve=preserve)
                     font.save(path)
-                audit = check(path, source, style, changes.get("advance_delta", 0))
+                audit = check(
+                    path, source, changes.get("advance_delta", 0), preserve=preserve
+                )
                 if audit["oversize"] or changes.get("degenerate"):
                     print(
                         f"{path.name}: {len(audit['oversize'])} over X3 limits, {len(changes.get('degenerate', []))} degenerate. See manifest.json",
@@ -169,9 +180,14 @@ def main():
     b.add_argument(
         "--levels",
         nargs="+",
-        choices=LEVELS,
-        default=list(LEVELS),
-        help="Weight increments from 400 (default: all three). Place after inputs.",
+        choices=STEPS,
+        default=list(STEPS),
+        help="Weight steps for all supplied styles (default: all three). Place after inputs.",
+    )
+    b.add_argument(
+        "--keep-bold",
+        action="store_true",
+        help="Keep the original Bold and Bold Italic outlines, weights and advances.",
     )
     b.add_argument(
         "--metrics",

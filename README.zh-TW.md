@@ -20,7 +20,7 @@
 
 - 三種參考 KOReader 的中間字重：**+½、+1、+1½**。
 - 支援中西文字型的靜態 TTF（TrueType）及 OTF（CFF1，含標準 CID-keyed CFF1）。
-- 分別加粗 Regular 與 Italic；保留原生 Bold 與 Bold Italic 的輪廓，缺少的樣式不會額外生成。
+- 預設從各自的原檔加粗 Regular、Italic、Bold 和 Bold Italic。缺少的樣式不會額外生成。加上 `--keep-bold` 可保留原生粗體與粗斜體。
 - 產生獨立可安裝的家族，更新字型名稱及樣式關聯。
 - 可選擇 KOReader 式前進寬度擴展，或保留原始水平前進寬度。
 - 提供 X3 字形簡化功能，並回報超出光柵化器限制的字形。
@@ -66,13 +66,13 @@ output/
 
 ## 字重級距
 
-| 家族名稱後綴 | 約略對應 KOReader 設定 | 目標字重 |
-| --- | ---: | ---: |
-| K05 | +½ | 450 |
-| K10 | +1 | 500 |
-| K15 | +1½ | 550 |
+| 家族後綴 | 約略對應 KOReader | Regular / Italic（原始 400） | Bold / Bold Italic（原始 700） |
+| --- | ---: | ---: | ---: |
+| K05 | +½ | 450 | 750 |
+| K10 | +1 | 500 | 800 |
+| K15 | +1½ | 550 | 850 |
 
-以上對應以來源字重 400 為基準。目標字重固定，實際加粗量取決於來源字重；待加粗樣式的來源字重須低於選定的目標。可先用 K05 感受細微差異，或用 K10 取得較明顯的效果。
+Regular 和 Italic 的目標字重固定。Bold 和 Bold Italic 從各自的來源字重增加 50、100、150，這是本工具的預設策略。若希望只加粗正文與斜體，請使用 `--keep-bold`。
 
 KOReader 有時會直接選用原生 Medium，本工具則由所提供的輪廓合成字重。微調（hinting）、渲染方式及前進寬度皆可能影響外觀和換行。
 
@@ -112,6 +112,9 @@ font-embolden inspect ./fonts/MyFont/
 
 # 從只包含單一家族的目錄產生一種字重
 font-embolden build ./fonts/MyFont/ --levels 1 --no-simplify -o family-output
+
+# 沿用舊版行為，保留 Bold 和 Bold Italic 的原始輪廓
+font-embolden build ./fonts/MyFont/ --keep-bold -o original-bold
 
 # 保留原始水平前進寬度
 font-embolden build ./MyFont-Regular.ttf --levels 0.5 --metrics preserve --no-simplify -o fixed

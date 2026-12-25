@@ -23,6 +23,7 @@ htmlcov/
 
 # Source fonts, generated families and validation artifacts
 output/
+/output-backups/
 reports/
 *.[tT][tT][fF]
 *.[oO][tT][fF]

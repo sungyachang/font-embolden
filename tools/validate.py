@@ -204,10 +204,12 @@ def main():
                 "missing_output": new,
                 "ots_warnings": checked.stderr.decode(),
             }
-            if "Bold" in entry["style"]:
+            preserved = "Bold" in entry["style"] and data.get("keep_bold", True)
+            assert ("strength" in entry) == (not preserved), path
+            if preserved:
                 for text in PARAGRAPHS:
                     assert shape(source, text) == shape(path, text), path
-            if "Bold" not in entry["style"]:
+            else:
                 report.update(comparison(source, path, entry, images, args.report))
                 ink = np.array([report["unhinted"][s]["ink"][2] for s in SIZES])
                 original = np.array([report["unhinted"][s]["ink"][0] for s in SIZES])

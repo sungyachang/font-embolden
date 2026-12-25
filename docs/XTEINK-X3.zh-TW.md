@@ -40,7 +40,7 @@ PY
 
 ### 大型 CJK 字型家族
 
-以一組來源及授權明確、允許修改的大型靜態 TrueType CJK 家族為例（請將路徑改成自己的字型目錄），一次產生 **+1** 的完整四種樣式。若目錄內另有 Medium 與 Medium Italic，工具會自動略過，從字重 400 的 Regular 和 Italic 分別加粗。
+以一組來源及授權明確、允許修改的大型靜態 TrueType CJK 家族為例（請將路徑改成自己的字型目錄），一次產生 **+1** 的完整四種樣式。若目錄內另有 Medium 與 Medium Italic，工具會自動略過，從各樣式的原始輪廓加粗。要保留原生粗體和粗斜體請加上 `--keep-bold`。
 
 ```sh
 F="./fonts/My CJK Family"

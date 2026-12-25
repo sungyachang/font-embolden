@@ -40,7 +40,7 @@ For the tested Iansui release, `IansuiX3-K10` had five oversized glyphs. Only on
 
 ### Large CJK families
 
-Use a large static TrueType CJK family with documented permission to modify (replace the placeholder path with your own files). Build all four styles at **+1**. If the directory also contains Medium and Medium Italic, automatic selection skips them. The tool emboldens Regular and Italic from the original 400-weight faces.
+Use a large static TrueType CJK family with documented permission to modify (replace the placeholder path with your own files). Build all four styles at **+1**. If the directory also contains Medium and Medium Italic, automatic selection skips them. All four selected faces are emboldened. Add `--keep-bold` to preserve the native bold faces.
 
 ```sh
 F="./fonts/My CJK Family"

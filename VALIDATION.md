@@ -6,6 +6,8 @@
 
 [KOReader's UI](https://github.com/koreader/koreader/blob/7bf98a874b/frontend/ui/data/creoptions.lua) sends the selected step to [CreDocument](https://github.com/koreader/koreader/blob/7bf98a874b/frontend/document/credocument.lua), which uses `floor(400 + 100 * step)`. The selected [koreader-base revision](https://github.com/koreader/koreader-base/tree/1c19eea26149170b7679320ee2d4f435b72dd368/thirdparty/kpvcrlib) pins crengine at `5c7c6e0269`. See its [strength calculation](https://github.com/koreader/crengine/blob/5c7c6e026938a4bc87d0b54bceeee47363e75bbe/crengine/src/lvfntman.cpp#L2247-L2261), [outline translation](https://github.com/koreader/crengine/blob/5c7c6e026938a4bc87d0b54bceeee47363e75bbe/crengine/src/lvfntman.cpp#L2647-L2652) and [HarfBuzz advance adjustment](https://github.com/koreader/crengine/blob/5c7c6e026938a4bc87d0b54bceeee47363e75bbe/crengine/src/lvfntman.cpp#L3293-L3306).
 
+The default applies the same nominal step to the bold faces. Regular and Italic target 450, 500 and 550. Bold and Bold Italic start from their own weight class and add 50, 100 or 150. This is a family-wide policy for offline builds. KOReader's choice of a face for emphasized text depends on the book and the fonts available. With `--keep-bold`, the build checks the original bold outlines and metrics instead of synthesizing them.
+
 The CLI loads each glyph unhinted at UPM pixels per em. FreeType thus works at 64 subunits per design unit. It applies [FT_Outline_Embolden](https://freetype.org/freetype2/docs/reference/ft2-outline_processing.html#ft_outline_embolden) with strength `round(64 * UPM * (target - source) / 6400)`, then translates down by half that strength. The horizontal origin stays fixed except in preserve mode and for zero-width marks, where expansion is centered. Nonzero advances grow by the rounded strength in design units by default.
 
 The TrueType writer keeps explicit and implicit quadratic points, flattens components once, and removes stale hint programs. The CFF1 writer rebuilds Type 2 cubic charstrings using the original private dictionaries and FD selection. It removes unused subroutines. Both keep the glyph order and layout tables. Renaming removes invalidated DSIG signatures. Modifying the underlying paths can affect hinting, precise mark placement, tight counters and acute corners. Runtime crengine can select a real Medium face and apply hinting before synthesis. Its per-size rounding and shaping adjustments cannot all be encoded in one static file.
@@ -45,20 +47,20 @@ HarfBuzz checks covered paragraphs for cluster and glyph identity, offsets, and 
 
 ## Local results
 
-Tested with Python 3.13, FreeType 2.13.3, freetype-py 2.5.1, fontTools 4.57.0, Shapely 2.2.0, uharfbuzz 0.57.0 and OpenType Sanitizer 9.2.0. Firmware source `0bdc113eb81f204570b70dd8109af0cc7a9edaa7` and SDK `d953619250b42db69860d53af0ab9be248f0a6df` were used. All 34 files in 13 families passed sanitation without warnings and loaded in the host test. No newly unrenderable glyphs appeared in the complete 32 ppem scan.
+Tested with Python 3.13, FreeType 2.13.2, freetype-py 2.5.1, fontTools 4.69.1, Shapely 2.2.0, uharfbuzz 0.57.0 and OpenType Sanitizer 9.2.0. Firmware source `0bdc113eb81f204570b70dd8109af0cc7a9edaa7` and SDK `d953619250b42db69860d53af0ab9be248f0a6df` were used. All 34 files in 13 families passed sanitation without warnings and loaded in the host test. No newly unrenderable glyphs appeared in the complete 32 ppem scan.
 
 | Source | Files | Unrenderable GIDs, source → K05 / K10 / K15 | Max absolute unhinted ink error | Max unhinted pixel L1 |
 | --- | ---: | --- | ---: | ---: |
 | Iansui | 3 | 25 → 4 / 5 / 5 | 0.265% | 0.688% |
 | GenKiMin2TW Regular | 3 | 4 → 2 / 2 / 3 | 0.367% | 0.766% |
-| GenKiMin2TW Bold | 3 | 4 → 4 / 4 / 4 | unchanged | unchanged |
+| GenKiMin2TW Bold | 3 | 4 → 2 / 2 / 3 | 0.290% | 0.546% |
 | PT Serif | 12 | 0 → 0 / 0 / 0 | 0.296% | 0.701% |
 | Bitter Pro | 12 | 0 → 0 / 0 / 0 | 0.305% | 0.664% |
 | Noto Serif TC (CID) | 1 | 1 → K10 only 1 | 0.387% | 0.724% |
 
-Errors are maxima over sample sets per size and face, not bounds on individual characters. Across 133 unhinted comparisons the largest ink-box edge difference was one pixel. Default FreeType hinting raised maximum absolute aggregate ink error to 6.679% and pixel L1 to 52.467%. The numbers compare FreeType paths, not photographed devices or a running KOReader session.
+Errors are maxima over sample sets per size and face, not bounds on individual characters. Across 238 unhinted comparisons the largest ink-box edge difference was one pixel. Default FreeType hinting raised maximum absolute aggregate ink error to 10.168% and pixel L1 to 52.467%. The numbers compare FreeType paths, not photographed devices or a running KOReader session.
 
-The host drew 灣, 鬱 and 豔 in all three Iansui outputs. 龘 remains oversized and 癴 also exceeds the limit at K05. GenKiMin2TW Regular still exceeds the cap for 𰻞 and 𱁬, plus 𰻝 at K15. Its unchanged Bold retains all four oversized glyphs including 龘. Noto Serif TC still lacks a drawable 龘. Unencoded glyphs also count toward the totals.
+The host drew 灣, 鬱 and 豔 in all three Iansui outputs. 龘 remains oversized and 癴 also exceeds the limit at K05. GenKiMin2TW Regular and Bold still exceed the cap for 𰻞 and 𱁬, plus 𰻝 at K15. The three emboldened Bold faces rendered 龘 in the host test. Noto Serif TC still lacks a drawable 龘. Unencoded glyphs also count toward the totals.
 
 ## Additional family checks
 

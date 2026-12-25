@@ -73,7 +73,7 @@ For a Regular or Italic source at weight 400, the nominal stroke growth is as fo
 | K10    | +1               |         500 |                      15.625 |
 | K15    | +1½              |         550 |                     23.4375 |
 
-Growth is measured in font design units. The target is fixed at 450, 500 or 550. The tool calculates strength from the difference between the target and the actual source weight. A target must exceed the weight of every face being emboldened.
+Regular and Italic use fixed targets of 450, 500 and 550, which must exceed their source weights. Bold and Bold Italic each add 50, 100 or 150 to their own source weight. At K10 a 700 Bold becomes 800 and a 600 Bold becomes 700. For targets above 1000, choose a smaller step or `--keep-bold`.
 
 KOReader can select an installed Medium face. This tool always synthesizes the requested change from the selected outlines. It does not interpolate between weights or create variable-font instances. Font metadata, style links and bounds are updated for each new family.
 
@@ -93,7 +93,7 @@ font-embolden build ./fonts/GenKiMin2TW-R.ttf ./fonts/GenKiMin2TW-B.ttf \
 font-embolden verify output/GenKiMin2TW-K05
 ```
 
-The result is one family with two fonts. Regular gets heavier strokes. Bold keeps its original outlines.
+Regular goes from 400 to 450 and Bold from 700 to 750. Add `--keep-bold` to retain the original 700 Bold.
 
 ```text
 output/GenKiMin2TW-K05/
@@ -182,6 +182,17 @@ Use a shell loop for multiple families. Each invocation handles one directory. T
 )
 ```
 
+## Compare the two bold policies
+
+Start both builds from the original files. Use distinct family names to install both versions side by side.
+
+```sh
+font-embolden build "./fonts/PT Serif" --family AllStyles --levels 1 -o output
+font-embolden build "./fonts/PT Serif" --family NativeBold --keep-bold --levels 1 -o output
+```
+
+The manifest records the policy in `keep_bold`. Each processed style has a `strength` entry even when `--metrics preserve` keeps its advance delta at zero.
+
 ## Build options
 
 | Option | Behavior |
@@ -189,6 +200,7 @@ Use a shell loop for multiple families. Each invocation handles one directory. T
 | `-o DIR`, `--output DIR` | Required output root. Each level gets its own subdirectory. |
 | `--levels 0.5 1 1.5` | All three by default. Put the list after positional inputs. |
 | `--family NAME` | Override the prefix with 1–40 ASCII letters or digits. The default strips other characters from the source family name. |
+| `--keep-bold` | Retain the Bold and Bold Italic outlines, weights and advances while updating family names and style links. |
 | `--metrics koreader` | Default. Increase nonzero horizontal advances, including spaces. Line breaks can change. |
 | `--metrics preserve` | Keep original advances and center the added width. Closely spaced outlines can touch. |
 | `--no-simplify` | Skip X3 point reduction. Recommended for other readers. This does not change the weight or width policy. |
@@ -214,7 +226,7 @@ On other devices, follow the app’s font import instructions. A family folder i
 
 ## What the checks cover
 
-Builds use a temporary directory and validate files before publishing each family. The tool preserves the sources, checks glyph order, character maps, layout tables and advances, and compares bold outlines against the originals. It removes obsolete hint programs from changed TrueType outlines and invalidated signatures. Avoid simultaneous builds to the same destination.
+Builds use a temporary directory and validate files before publishing each family. The tool preserves the sources, checks glyph order, character maps, layout tables and advances, and checks preserved bold outlines against the originals when using `--keep-bold`. It removes obsolete hint programs from changed TrueType outlines and invalidated signatures. Avoid simultaneous builds to the same destination.
 
 `verify` checks the file set, SHA-256 digests, font checksums and glyph loading. The `X3 risks` count refers only to glyphs exceeding the tested X3 firmware’s limits. A nonzero count can coexist with a valid font, and zero does not guarantee that a particular reader will load the family. Inspect each file’s entry in `manifest.json` for details.
 
@@ -238,7 +250,7 @@ Builds use a temporary directory and validate files before publishing each famil
 
 In a separate earlier Linux check, all 54 font files from the then-current examples passed OpenType Sanitizer. Fontconfig identified the expected family and style for each file. This checks file structure and naming. It does not test a reader’s font selection or page rendering.
 
-In the [reference tests](../VALIDATION.md), maximum absolute aggregate ink difference across 133 unhinted comparisons was **0.387%**. It reached **6.679%** with default FreeType hinting. These figures compare sampled glyphs against a FreeType implementation of crengine’s runtime calls. Rounding, hinting, shaping, the reader’s rendering engine and the display can all affect the result. These figures measure the tested samples, not accuracy on a particular device.
+In the [reference tests](../VALIDATION.md), maximum absolute aggregate ink difference across 238 unhinted comparisons was **0.387%**. It reached **10.168%** with default FreeType hinting. These figures compare sampled glyphs against a FreeType implementation of crengine’s runtime calls. Rounding, hinting, shaping, the reader’s rendering engine and the display can all affect the result. These figures measure the tested samples, not accuracy on a particular device.
 
 The basic tests generate their own fonts. Run them after installation from the project root.
 
